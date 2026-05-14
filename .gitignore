@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# AWS / secrets
+*.pem
+*.key
+.aws/
+aws.json
+credentials
+
+# Runtime state (operational data, not source)
+state/
+*.log
+*.har
+trace.zip
+video.webm
+
+# Local evidence dumps
+journeys/
+catalogues/
+products/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Docker
+.dockerignore-local

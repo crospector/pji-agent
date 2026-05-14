@@ -1,0 +1,52 @@
+# Journey Testing Orchestrator
+# Runs on separate c6i.8xlarge (28 CPUs, 56GB RAM)
+# docker compose -f docker-compose.journey.yml up -d
+
+services:
+  journey-orchestrator:
+    build:
+      context: ./journey_orchestrator
+      dockerfile: Dockerfile
+    container_name: journey-orchestrator
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "28"
+          memory: 56G
+        reservations:
+          cpus: "24"
+          memory: 48G
+    shm_size: 12g
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      - DYNAMODB_TABLE_NAME=${DYNAMODB_TABLE_NAME:?required}
+      - AWS_REGION=eu-west-3
+      - S3_BUCKET=${S3_BUCKET:?required}
+      - S3_REGION=eu-west-3
+      - BROWSER_POOL_SIZE=80
+      - VERIFY_BASE_URL=${VERIFY_BASE_URL:-}
+      - LOCATIONS_FILE=/app/locations.txt
+      - STATE_DIR=/app/journey_state
+      - PAGE_LOAD_TIMEOUT_MS=30000
+      - JOURNEY_TIMEOUT_S=300
+      - VERIFY_TIMEOUT_S=30
+      - VERIFY_RETRIES=3
+      # AWS credentials (from host or IAM role)
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+    volumes:
+      - ./locations.txt:/app/locations.txt:ro
+      - journey-state:/app/journey_state
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+volumes:
+  journey-state:

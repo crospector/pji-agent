@@ -1,0 +1,44 @@
+# Orchestrator — docker compose up -d
+# Extracts products from 287 retailers × 480 locations
+# Runs forever, cycles through all locations, saves to DynamoDB
+#
+# Usage:
+#   docker compose up -d          # start
+#   docker compose logs -f        # watch logs
+#   docker compose down           # stop
+#   docker compose up -d --build  # rebuild + restart
+
+services:
+  orchestrator:
+    build:
+      context: ./orchestrator
+      dockerfile: Dockerfile
+    container_name: crospector-orchestrator
+    shm_size: "12g"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    deploy:
+      resources:
+        limits:
+          cpus: "28"
+          memory: 58g
+    restart: unless-stopped
+    dns:
+      - 8.8.8.8
+    environment:
+      - AWS_REGION=eu-west-3
+      - AWS_DEFAULT_REGION=eu-west-3
+      - DYNAMODB_TABLE_NAME=${DYNAMODB_TABLE_NAME:?required}
+      - PYTHONUNBUFFERED=1
+      - BROWSER_POOL_SIZE=40
+      - WORKERS_PER_BROWSER=1
+      - PAGE_LOAD_TIMEOUT=30000
+      - EVIDENCE_MODE=light
+      - STATE_DIR=/app/state
+      - LOCATIONS_FILE=/app/locations.txt
+    volumes:
+      - /home/ubuntu/.aws:/root/.aws:ro
+      - ./state:/app/state
+      - ./locations.txt:/app/locations.txt:ro
