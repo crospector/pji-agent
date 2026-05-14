@@ -112,10 +112,10 @@ docker compose -f docker-compose.journey.yml logs -f
 ## Costs
 
 The full experiment (10.5M product pages, 1,056 retailers, 480 locations) consumed
-$32,278 of AWS compute over seven months. The line-by-line breakdown is in the
+$32,341 of AWS spend over seven months. The line-by-line breakdown is in the
 [financial companion post](https://shora.ai/blog/part-2-financial-companion/). For
 partial reproduction on a small workload (a few retailers, a few thousand products,
-a few hundred dollars of compute), the pipeline is runnable on a single
+a few hundred dollars of AWS spend), the pipeline is runnable on a single
 `c6i.8xlarge` instance with the journey-orchestrator in light mode.
 
 ## What the agent could not do
